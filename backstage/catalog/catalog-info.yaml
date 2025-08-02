@@ -1,0 +1,131 @@
+---
+# RDP Platform Main Catalog
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: rdp-platform
+  title: Reevolutiva Developer Platform
+  description: Complete cloud-native developer platform built on Enhanced K3s
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - platform
+    - kubernetes
+    - cloud-native
+    - developer-tools
+  links:
+    - url: https://github.com/reevolutiva/rdp-workspace
+      title: Source Repository
+      icon: github
+spec:
+  owner: platform-team
+  domain: developer-platform
+
+---
+# Backstage IDP Component
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage
+  title: Backstage IDP
+  description: Internal Developer Platform for RDP built on Spotify Backstage
+  annotations:
+    backstage.io/techdocs-ref: dir:./docs
+    github.com/project-slug: reevolutiva/rdp-workspace
+  tags:
+    - idp
+    - frontend
+    - developer-platform
+  links:
+    - url: http://localhost:7007
+      title: Backstage UI
+      icon: web
+    - url: https://github.com/reevolutiva/rdp-workspace/tree/main/platforms/rdp/apps/core/backstage
+      title: Source Code
+      icon: github
+spec:
+  type: website
+  lifecycle: production
+  owner: platform-team
+  system: rdp-platform
+  dependsOn:
+    - component:postgres
+    - resource:kubernetes-cluster
+
+---
+# PostgreSQL Database Component
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: postgres
+  title: PostgreSQL Database
+  description: Production PostgreSQL database for RDP services with Longhorn storage
+  tags:
+    - database
+    - postgresql
+    - storage
+spec:
+  type: database
+  lifecycle: production
+  owner: platform-team
+  system: rdp-platform
+
+---
+# Backstage API
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: backstage-api
+  title: Backstage Backend API
+  description: RESTful API for Backstage platform operations
+  tags:
+    - api
+    - rest
+    - backend
+spec:
+  type: openapi
+  lifecycle: production
+  owner: platform-team
+  system: rdp-platform
+  definition: |
+    openapi: 3.0.0
+    info:
+      title: Backstage API
+      version: 1.0.0
+      description: Backstage platform API
+    paths:
+      /healthcheck:
+        get:
+          summary: Health check endpoint
+          responses:
+            200:
+              description: Service is healthy
+
+---
+# Kubernetes Cluster Resource
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: kubernetes-cluster
+  title: Enhanced K3s Cluster
+  description: Single-node K3s cluster optimized for RDP development platform
+  tags:
+    - kubernetes
+    - infrastructure
+    - k3s
+spec:
+  type: kubernetes-cluster
+  owner: platform-team
+  system: rdp-platform
+
+---
+# Platform Team
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  title: Platform Engineering Team
+  description: Team responsible for RDP platform development and operations
+spec:
+  type: team
+  children: []

@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+data:
+  app-config.yaml: |
+    app:
+      title: Reevolutiva Developer Platform
+      baseUrl: https://backstage.rdp.local
+
+    organization:
+      name: Reevolutiva
+
+    backend:
+      # Used for health check endpoint
+      listen:
+        port: 7007
+        host: 0.0.0.0
+      baseUrl: https://backstage.rdp.local
+      cors:
+        origin: https://backstage.rdp.local
+        methods: [GET, POST, PUT, DELETE]
+        credentials: true
+      database:
+        client: pg
+        connection:
+          host: postgres.backstage.svc.cluster.local
+          port: 5432
+          user: postgres
+          database: backstage
+
+    # Simple guest authentication for initial setup
+    auth:
+      # This allows users to log in as guests
+      providers:
+        guest: {}
+
+    catalog:
+      rules:
+        - allow: [Component, System, API, Resource, Location]

@@ -1,0 +1,10 @@
+# Backstage Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+    app.kubernetes.io/version: "1.0.0"

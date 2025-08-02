@@ -1,0 +1,95 @@
+# Backstage GitHub App Configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config-github-app
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+    app.kubernetes.io/component: frontend
+data:
+  app-config.yaml: |
+    app:
+      title: RDP Backstage Platform
+      baseUrl: http://localhost:7000
+      
+    organization:
+      name: Reevolutiva
+
+    backend:
+      baseUrl: http://localhost:7000
+      listen:
+        port: 7000
+        host: 0.0.0.0
+      
+      cors:
+        origin: http://localhost:7000
+        methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+        credentials: true
+      
+      database:
+        client: pg
+        connection:
+          host: postgres.backstage.svc.cluster.local
+          port: 5432
+          user: postgres
+          password: ${POSTGRES_PASSWORD}
+          database: backstage
+
+    # GitHub Integration with GitHub App
+    integrations:
+      github:
+        - host: github.com
+          apps:
+            - appId: ${GITHUB_APP_ID}
+              clientId: ${GITHUB_APP_CLIENT_ID}
+              clientSecret: ${GITHUB_APP_CLIENT_SECRET}
+              privateKey: ${GITHUB_APP_PRIVATE_KEY}
+              allowedInstallationOwners: ['reevolutiva']
+
+    # Authentication with GitHub OAuth
+    auth:
+      environment: development
+      providers:
+        github:
+          development:
+            clientId: ${GITHUB_CLIENT_ID}
+            clientSecret: ${GITHUB_CLIENT_SECRET}
+
+    # Catalog configuration - using minimal config to disable examples
+    catalog:
+      import:
+        entityFilename: catalog-info.yaml
+        pullRequestBranchName: backstage-integration
+      rules:
+        - allow: [Component, System, API, Resource, Location, User, Group]
+      
+      # Empty locations for now to disable all external dependencies
+      locations: []
+
+      # Disable all providers to remove examples
+      providers: {}
+
+    # Scaffolder templates
+    scaffolder:
+      defaultAuthor:
+        name: RDP Platform Team
+        email: platform@reevolutiva.com
+      
+      defaultCommitMessage: 'Initial commit from Backstage'
+
+    # TechDocs configuration
+    techdocs:
+      builder: 'local'
+      generator:
+        runIn: 'local'
+      publisher:
+        type: 'local'
+
+    # Backend plugins
+    enabled:
+      kubernetes: false
+      githubOrgs: true
+      githubTeams: true

@@ -1,0 +1,177 @@
+# Backstage Configuration Template for RDP
+# Based on official Backstage documentation: https://backstage.io/docs/conf/
+
+app:
+  title: RDP Backstage Platform
+  baseUrl: https://backstage.rdp.local
+  
+organization:
+  name: Reevolutiva
+
+backend:
+  # Official backend configuration
+  baseUrl: https://backstage.rdp.local
+  listen:
+    port: 7007
+    host: 0.0.0.0
+  
+  # CORS configuration for frontend
+  cors:
+    origin: https://backstage.rdp.local
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  
+  # Database configuration following PostgreSQL setup guide
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      database: ${POSTGRES_DB}
+      ssl:
+        rejectUnauthorized: false
+    
+  # Cache configuration (Redis integration)
+  cache:
+    store: redis
+    connection: redis://redis.rdp.local:6379
+    useRedisSets: true
+    
+  # Reading configuration for K8s secrets
+  reading:
+    allow:
+      - host: 'github.com'
+      - host: 'gitlab.com'
+      - host: '*.rdp.local'
+
+# Authentication configuration following auth provider guide
+auth:
+  environment: production
+  providers:
+    github:
+      production:
+        clientId: ${AUTH_GITHUB_CLIENT_ID}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+        enterpriseInstanceUrl: # Optional for GitHub Enterprise
+
+# Integrations for repository discovery
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}
+      
+  # GitLab integration (if needed)
+  gitlab:
+    - host: gitlab.com
+      token: ${GITLAB_TOKEN}
+
+# Proxy configuration for external services
+proxy:
+  '/circleci/api':
+    target: https://circleci.com/api/v1.1
+    headers:
+      Circle-Token: ${CIRCLECI_AUTH_TOKEN}
+      
+  '/jenkins/api':
+    target: http://jenkins.rdp.local:8080
+    
+  '/prometheus/api':
+    target: http://prometheus.rdp.local:9090
+    
+  '/grafana/api':
+    target: http://grafana.rdp.local:3000
+
+# Software Catalog configuration
+catalog:
+  import:
+    entityFilename: catalog-info.yaml
+    pullRequestBranchName: backstage-integration
+    
+  rules:
+    - allow: [Component, System, API, Resource, Location]
+      
+  locations:
+    # GitHub organization discovery
+    - type: github-discovery
+      target: https://github.com/reevolutiva
+      
+    # Local RDP services catalog
+    - type: url
+      target: https://github.com/reevolutiva/rdp-catalog/blob/main/catalog-info.yaml
+      rules:
+        - allow: [Component, System, API, Resource, Location]
+        
+    # Individual service catalogs
+    - type: url
+      target: https://github.com/reevolutiva/rdp-platform/blob/main/apps/catalog/all.yaml
+      
+  processors:
+    githubApi:
+      privateToken: ${GITHUB_TOKEN}
+      
+# Scaffolder (Software Templates) configuration
+scaffolder:
+  defaultAuthor:
+    name: RDP Platform Team
+    email: platform@reevolutiva.com
+    
+  defaultCommitMessage: 'Initial commit from RDP Backstage scaffolder'
+
+# TechDocs configuration
+techdocs:
+  builder: 'local'
+  generator:
+    runIn: 'local'
+  publisher:
+    type: 'local'
+    
+  # Alternative: Cloud storage for larger deployments
+  # publisher:
+  #   type: 'awsS3'
+  #   awsS3:
+  #     bucketName: 'rdp-techdocs'
+  #     region: 'us-west-2'
+
+# Search configuration
+search:
+  pg:
+    highlightOptions:
+      useHighlight: true
+      maxWord: 35
+      minWord: 3
+      shortWord: 3
+      maxFragments: 3
+      fragmentDelimiter: ' ... '
+      
+# Kubernetes plugin configuration
+kubernetes:
+  serviceLocatorMethod:
+    type: 'multiTenant'
+  clusterLocatorMethods:
+    - type: 'config'
+      clusters:
+        - url: https://kubernetes.default.svc
+          name: rdp-hub
+          authProvider: 'serviceAccount'
+          skipTLSVerify: true
+          skipMetricsLookup: false
+          serviceAccountToken: ${K8S_SERVICE_ACCOUNT_TOKEN}
+
+# Monitoring and observability
+metrics:
+  enabled: true
+  
+# Health checks configuration (as per official docs)
+healthChecks:
+  enabled: true
+  
+# Permission framework (experimental)
+permission:
+  enabled: false
+  
+# Feature flags
+featureFlags:
+  'new-backend-defaults': true
+  'backstage-plugin-scaffolder-backend-module-rails': false

@@ -1,0 +1,93 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config-local
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+data:
+  app-config.yaml: |
+    app:
+      title: RDP Backstage Platform
+      baseUrl: http://localhost:7000
+      
+    organization:
+      name: Reevolutiva
+
+    backend:
+      baseUrl: http://localhost:7000
+      listen:
+        port: 7000
+        host: 0.0.0.0
+      
+      cors:
+        origin: http://localhost:7000
+        methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+        credentials: true
+      
+      database:
+        client: pg
+        connection:
+          host: postgres.backstage.svc.cluster.local
+          port: 5432
+          user: postgres
+          password: ${POSTGRES_PASSWORD}
+          database: backstage
+          ssl:
+            rejectUnauthorized: false
+
+    # Authentication - Guest mode only
+    auth:
+      environment: development
+      providers:
+        guest: {}
+
+    # Software Catalog configuration - Local only
+    catalog:
+      import:
+        entityFilename: catalog-info.yaml
+        
+      rules:
+        - allow: [Component, System, API, Resource, Location, Group, User, Domain]
+          
+      locations:
+        # RDP Platform catalog (local)
+        - type: file
+          target: /etc/backstage/catalog/catalog-info.yaml
+          
+    # Scaffolder configuration
+    scaffolder:
+      defaultAuthor:
+        name: RDP Platform Team
+        email: platform@reevolutiva.com
+        
+      defaultCommitMessage: 'Initial commit from RDP Backstage scaffolder'
+
+    # TechDocs configuration - Local development
+    techdocs:
+      builder: 'local'
+      generator:
+        runIn: 'local'
+        dockerImage: 'spotify/techdocs'
+        pullImage: true
+        mkdocs:
+          defaultPlugins: ['techdocs-core']
+      publisher:
+        type: 'local'
+        local:
+          publishDirectory: '/tmp/techdocs'
+      storageUrl: http://localhost:7000/api/techdocs/static/docs
+      requestUrl: http://localhost:7000/api/techdocs
+        
+    # Search configuration
+    search:
+      pg:
+        highlightOptions:
+          useHighlight: true
+          maxWord: 35
+          minWord: 3
+          shortWord: 3
+          maxFragments: 3
+          fragmentDelimiter: ' ... '

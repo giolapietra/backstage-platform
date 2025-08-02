@@ -1,0 +1,18 @@
+# PostgreSQL Storage with Longhorn for Backstage
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-storage-claim
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+    app.kubernetes.io/component: database
+spec:
+  storageClassName: longhorn
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi

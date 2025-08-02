@@ -1,0 +1,61 @@
+# Backstage Configuration ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+    app.kubernetes.io/component: frontend
+data:
+  app-config.yaml: |
+    app:
+      title: RDP Backstage Platform
+      baseUrl: http://backstage.rdp.local
+      
+    organization:
+      name: Reevolutiva
+
+    backend:
+      baseUrl: http://backstage.rdp.local
+      listen:
+        port: 7007
+        host: 0.0.0.0
+      
+      cors:
+        origin: http://backstage.rdp.local
+        methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+        credentials: true
+      
+      database:
+        client: pg
+        connection:
+          host: postgres.backstage.svc.cluster.local
+          port: 5432
+          user: postgres
+          password: ${POSTGRES_PASSWORD}
+          database: backstage
+
+    # Authentication configuration (simplified for initial deployment)
+    auth:
+      environment: development
+      providers:
+        guest:
+          dangerouslyAllowOutsideDevelopment: true
+
+    # Basic catalog configuration
+    catalog:
+      rules:
+        - allow: [Component, System, API, Resource, Location]
+      
+      locations:
+        # Empty for now - will be populated later
+        []
+
+    # Basic scaffolder configuration
+    scaffolder:
+      defaultAuthor:
+        name: RDP Platform Team
+        email: platform@reevolutiva.com

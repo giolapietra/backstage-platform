@@ -1,0 +1,211 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-techdocs-config
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+data:
+  mkdocs.yml: |
+    site_name: RDP Backstage Platform Documentation
+    site_description: Comprehensive documentation for Reevolutiva Developer Platform (RDP) Backstage implementation
+
+    # Repository information
+    repo_url: https://github.com/reevolutiva/rdp-workspace
+    repo_name: reevolutiva/rdp-workspace
+    edit_uri: edit/main/platforms/rdp/apps/core/backstage/docs/
+
+    # Navigation structure
+    nav:
+      - Home: index.md
+      - Getting Started:
+        - Overview: getting-started/overview.md
+        - Installation: getting-started/installation.md
+        - Configuration: getting-started/configuration.md
+      - Architecture:
+        - System Overview: architecture/overview.md
+        - Components: architecture/components.md
+        - Database: architecture/database.md
+        - Security: architecture/security.md
+      - User Guides:
+        - Developer Guide: guides/developer.md
+        - Platform Engineer Guide: guides/platform-engineer.md
+        - Service Catalog: guides/catalog.md
+        - Software Templates: guides/templates.md
+      - Operations:
+        - Deployment: operations/deployment.md
+        - Monitoring: operations/monitoring.md
+        - Troubleshooting: operations/troubleshooting.md
+        - Backup & Recovery: operations/backup.md
+      - API Reference:
+        - Backend API: api/backend.md
+        - Frontend API: api/frontend.md
+        - Plugins: api/plugins.md
+      - Contributing:
+        - Development Setup: contributing/development.md
+        - Contributing Guidelines: contributing/guidelines.md
+        - Code Standards: contributing/standards.md
+
+    # Theme configuration
+    theme:
+      name: material
+      palette:
+        primary: indigo
+        accent: cyan
+      font:
+        text: Roboto
+        code: Roboto Mono
+      features:
+        - navigation.tabs
+        - navigation.sections
+        - navigation.expand
+        - navigation.top
+        - search.highlight
+        - search.share
+        - content.code.annotate
+
+    # Extensions
+    markdown_extensions:
+      - abbr
+      - admonition
+      - attr_list
+      - def_list
+      - footnotes
+      - meta
+      - md_in_html
+      - toc:
+          permalink: true
+      - pymdownx.arithmatex:
+          generic: true
+      - pymdownx.betterem:
+          smart_enable: all
+      - pymdownx.caret
+      - pymdownx.details
+      - pymdownx.emoji
+      - pymdownx.highlight:
+          anchor_linenums: true
+      - pymdownx.inlinehilite
+      - pymdownx.keys
+      - pymdownx.magiclink:
+          repo_url_shorthand: true
+          user: reevolutiva
+          repo: rdp-workspace
+      - pymdownx.mark
+      - pymdownx.smartsymbols
+      - pymdownx.superfences:
+          custom_fences:
+            - name: mermaid
+              class: mermaid
+      - pymdownx.tabbed:
+          alternate_style: true
+      - pymdownx.tasklist:
+          custom_checkbox: true
+      - pymdownx.tilde
+
+    # Plugins
+    plugins:
+      - search
+      - techdocs-core
+
+    # Extra
+    extra:
+      version:
+        provider: mike
+      social:
+        - icon: fontawesome/brands/github
+          link: https://github.com/reevolutiva/rdp-workspace
+        - icon: fontawesome/brands/docker
+          link: https://hub.docker.com/r/reevolutiva
+      generator: false
+
+    # Copyright
+    copyright: Copyright &copy; 2025 Reevolutiva
+  
+  index.md: |
+    # RDP Backstage Platform
+
+    Welcome to the **Reevolutiva Developer Platform (RDP) Backstage** documentation!
+
+    This comprehensive platform serves as the central hub for developer productivity, service discovery, and platform operations within the Reevolutiva ecosystem.
+
+    ## 🎯 What is RDP Backstage?
+
+    RDP Backstage is a customized implementation of [Spotify's Backstage](https://backstage.io/) platform, specifically tailored for Reevolutiva's cloud-native infrastructure and development workflows. It provides:
+
+    - **Service Catalog**: Centralized inventory of all services, APIs, and resources
+    - **Software Templates**: Scaffolding for rapid service and application development  
+    - **TechDocs**: Integrated documentation system with this very documentation
+    - **Platform Engineering**: Tools and workflows for infrastructure management
+    - **Developer Experience**: Unified interface for all development activities
+
+    ## 🚀 Quick Start
+
+    ### Accessing the Platform
+
+    - **URL**: https://backstage.rdp.local
+    - **Internal URL**: `http://backstage-service.backstage.svc.cluster.local:7000`
+    - **Health Check**: `/healthcheck`
+
+    ### First Steps
+
+    1. **Explore the Catalog**: Browse available services and components
+    2. **Review Documentation**: Navigate through TechDocs for detailed guides
+    3. **Create a Service**: Use software templates to scaffold new services
+    4. **Join the Team**: Connect with the platform engineering team
+
+    ## 📚 Documentation Sections
+
+    - **[Getting Started](getting-started/overview/)**: Learn how to install, configure, and begin using RDP Backstage
+    - **[Architecture](architecture/overview/)**: Understand the system design, components, and technical decisions
+    - **[User Guides](guides/developer/)**: Step-by-step guides for developers and platform engineers
+    - **[Operations](operations/deployment/)**: Deployment, monitoring, and operational procedures
+    - **[API Reference](api/backend/)**: Technical reference for APIs and plugin development
+    - **[Contributing](contributing/development/)**: Guidelines for contributing to the platform
+
+    ## 🎯 Key Features
+
+    ### Service Catalog
+    - Component Discovery: Automatic discovery of services from Git repositories
+    - Ownership Tracking: Clear ownership and responsibility mapping
+    - Dependency Visualization: Service dependency graphs and relationships
+    - API Documentation: Integrated OpenAPI/Swagger documentation
+
+    ### Software Templates
+    - Microservice Templates: Rapid scaffolding for new microservices
+    - Infrastructure Templates: Infrastructure-as-Code templates
+    - Documentation Templates: Standard documentation structures
+    - Custom Workflows: Tailored templates for Reevolutiva patterns
+
+    ### TechDocs Integration
+    - Docs-as-Code: Documentation alongside code in Git repositories
+    - Automatic Publishing: CI/CD integration for documentation updates
+    - Search Integration: Full-text search across all documentation
+    - Version Control: Documentation versioning tied to code releases
+
+    ### Platform Engineering
+    - Infrastructure Visibility: Kubernetes cluster and resource monitoring
+    - Deployment Tracking: Service deployment status and history
+    - Security Scanning: Integrated security and vulnerability scanning
+    - Cost Management: Resource usage and cost allocation tracking
+
+    ## 🛡️ Security & Compliance
+
+    - **Authentication**: GitHub OAuth integration
+    - **Authorization**: Role-based access control (RBAC)
+    - **Data Protection**: Encrypted at rest and in transit
+    - **Audit Logging**: Comprehensive audit trail
+    - **Vulnerability Scanning**: Regular security assessments
+
+    ## 🤝 Getting Help
+
+    ### Support Channels
+    - **Platform Team**: platform@reevolutiva.com
+    - **Internal Chat**: #platform-support
+    - **Documentation**: This TechDocs site
+    - **GitHub Issues**: [rdp-workspace repository](https://github.com/reevolutiva/rdp-workspace)
+
+    ---
+
+    **Welcome to RDP Backstage - Your Gateway to Platform Excellence!** 🚀

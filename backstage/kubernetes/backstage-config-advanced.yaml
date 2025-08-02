@@ -1,0 +1,140 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config-advanced
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+data:
+  app-config.yaml: |
+    app:
+      title: RDP Backstage Platform
+      baseUrl: https://backstage.rdp.local
+      
+    organization:
+      name: Reevolutiva
+
+    backend:
+      # Official backend configuration (adjusted for Roadie image)
+      baseUrl: https://backstage.rdp.local
+      listen:
+        port: 7000
+        host: 0.0.0.0
+      
+      # CORS configuration for frontend
+      cors:
+        origin: https://backstage.rdp.local
+        methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+        credentials: true
+      
+      # Database configuration following PostgreSQL setup guide
+      database:
+        client: pg
+        connection:
+          host: postgres.backstage.svc.cluster.local
+          port: 5432
+          user: postgres
+          password: ${POSTGRES_PASSWORD}
+          database: backstage
+          ssl:
+            rejectUnauthorized: false
+        
+      # Reading configuration for K8s secrets
+      reading:
+        allow:
+          - host: 'github.com'
+          - host: 'gitlab.com'
+          - host: '*.rdp.local'
+
+    # Authentication configuration following auth provider guide
+    auth:
+      environment: production
+      providers:
+        # Keep guest auth for initial access
+        guest: {}
+        
+        # GitHub OAuth (when configured)
+        github:
+          production:
+            clientId: ${AUTH_GITHUB_CLIENT_ID}
+            clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+
+    # Integrations for repository discovery
+    integrations:
+      github:
+        - host: github.com
+          token: ${GITHUB_TOKEN}
+
+    # Proxy configuration for external services
+    proxy:
+      '/jenkins/api':
+        target: http://jenkins.rdp.local:8080
+        
+      '/prometheus/api':
+        target: http://prometheus.rdp.local:9090
+        
+      '/grafana/api':
+        target: http://grafana.rdp.local:3000
+
+    # Software Catalog configuration
+    catalog:
+      import:
+        entityFilename: catalog-info.yaml
+        pullRequestBranchName: backstage-integration
+        
+      rules:
+        - allow: [Component, System, API, Resource, Location, Group]
+          
+      locations:
+        # RDP Platform catalog (local)
+        - type: file
+          target: /etc/backstage/catalog/catalog-info.yaml
+            
+      processors:
+        githubApi:
+          privateToken: ${GITHUB_TOKEN}
+          
+    # Scaffolder (Software Templates) configuration
+    scaffolder:
+      defaultAuthor:
+        name: RDP Platform Team
+        email: platform@reevolutiva.com
+        
+      defaultCommitMessage: 'Initial commit from RDP Backstage scaffolder'
+
+    # TechDocs configuration - Enhanced for local development
+    techdocs:
+      builder: 'local'
+      generator:
+        runIn: 'local'
+        dockerImage: 'spotify/techdocs'
+        pullImage: true
+        mkdocs:
+          defaultPlugins: ['techdocs-core']
+      publisher:
+        type: 'local'
+        local:
+          publishDirectory: '/tmp/techdocs'
+      storageUrl: http://localhost:7000/api/techdocs/static/docs
+      requestUrl: http://localhost:7000/api/techdocs
+        
+    # Search configuration
+    search:
+      pg:
+        highlightOptions:
+          useHighlight: true
+          maxWord: 35
+          minWord: 3
+          shortWord: 3
+          maxFragments: 3
+          fragmentDelimiter: ' ... '
+          
+    # Health checks configuration (as per official docs)
+    healthChecks:
+      enabled: true
+      
+    # Feature flags
+    featureFlags:
+      'new-backend-defaults': true

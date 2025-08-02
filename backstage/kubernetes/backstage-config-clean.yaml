@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config-clean
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+data:
+  app-config.yaml: |
+    app:
+      title: RDP Backstage Platform
+      baseUrl: http://localhost:7000
+      
+    organization:
+      name: Reevolutiva
+
+    backend:
+      baseUrl: http://localhost:7000
+      listen:
+        port: 7000
+        host: 0.0.0.0
+      
+      cors:
+        origin: http://localhost:7000
+        methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+        credentials: true
+      
+      database:
+        client: pg
+        connection:
+          host: postgres.backstage.svc.cluster.local
+          port: 5432
+          user: postgres
+          password: ${POSTGRES_PASSWORD}
+          database: backstage
+          ssl:
+            rejectUnauthorized: false
+
+    # Authentication - Guest mode only
+    auth:
+      environment: development
+      providers:
+        guest: {}
+
+    # Software Catalog configuration - Only local
+    catalog:
+      rules:
+        - allow: [Component, System, API, Resource, Location, Group, User, Domain]
+          
+      locations:
+        # Only our RDP catalog
+        - type: file
+          target: /etc/backstage/catalog/catalog-info.yaml
+
+      # Disable example locations
+      exampleLocations: []
+          
+    # Scaffolder configuration
+    scaffolder:
+      defaultAuthor:
+        name: RDP Platform Team
+        email: platform@reevolutiva.com
+
+    # TechDocs configuration
+    techdocs:
+      builder: 'local'
+      generator:
+        runIn: 'local'
+        dockerImage: 'spotify/techdocs'
+        pullImage: true
+      publisher:
+        type: 'local'
+        local:
+          publishDirectory: '/tmp/techdocs'
+      storageUrl: http://localhost:7000/api/techdocs/static/docs
+      requestUrl: http://localhost:7000/api/techdocs
+
+    # Disable integrations temporarily
+    integrations: {}
+        
+    # Disable proxy
+    proxy: {}

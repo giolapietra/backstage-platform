@@ -1,0 +1,114 @@
+# Configuración corregida para Backstage con dominio real
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config-production
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+    app.kubernetes.io/component: frontend
+data:
+  app-config.yaml: |
+    app:
+      title: RDP Backstage Platform
+      baseUrl: https://backstage.reevolutiva.cl
+      
+    organization:
+      name: Reevolutiva
+
+    backend:
+      baseUrl: https://backstage.reevolutiva.cl
+      listen:
+        port: 7000
+        host: 0.0.0.0
+      
+      cors:
+        origin: https://backstage.reevolutiva.cl
+        methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+        credentials: true
+      
+      database:
+        client: pg
+        connection:
+          host: postgres.backstage.svc.cluster.local
+          port: 5432
+          user: postgres
+          password: ${POSTGRES_PASSWORD}
+          database: backstage
+
+    # GitHub Integration with GitHub App
+    integrations:
+      github:
+        - host: github.com
+          apps:
+            - appId: ${GITHUB_APP_ID}
+              clientId: ${GITHUB_APP_CLIENT_ID}
+              clientSecret: ${GITHUB_APP_CLIENT_SECRET}
+              privateKey: ${GITHUB_APP_PRIVATE_KEY}
+              allowedInstallationOwners: ['reevolutiva']
+
+    # Authentication with GitHub OAuth
+    auth:
+      environment: production
+      providers:
+        github:
+          production:
+            clientId: ${GITHUB_CLIENT_ID}
+            clientSecret: ${GITHUB_CLIENT_SECRET}
+            signIn:
+              resolvers:
+                - resolver: usernameMatchingUserEntityName
+
+    # Catalog configuration
+    catalog:
+      import:
+        entityFilename: catalog-info.yaml
+        pullRequestBranchName: backstage-integration
+      rules:
+        - allow: [Component, System, API, Resource, Location, User, Group]
+      
+      locations:
+        # RDP Repository - main catalog
+        - type: url
+          target: https://github.com/reevolutiva/RDP/blob/main/platforms/rdp/apps/core/backstage/catalog/catalog-info.yaml
+          rules:
+            - allow: [Component, System, API, Resource, Location]
+
+        # Users and groups
+        - type: url
+          target: https://github.com/reevolutiva/RDP/blob/main/platforms/rdp/apps/core/backstage/catalog/users.yaml
+          rules:
+            - allow: [User, Group]
+
+      # Disable the default examples completely
+      providers: {}
+
+    # Scaffolder templates
+    scaffolder:
+      defaultAuthor:
+        name: RDP Platform Team
+        email: platform@reevolutiva.com
+      
+      defaultCommitMessage: 'Initial commit from Backstage'
+
+    # TechDocs configuration  
+    techdocs:
+      builder: 'local'
+      generator:
+        runIn: 'local'
+      publisher:
+        type: 'local'
+
+    # Proxy configuration for external services
+    proxy:
+      '/api/kubernetes':
+        target: 'https://k8s.reevolutiva.cl'
+        headers:
+          Authorization: 'Bearer ${K8S_TOKEN}'
+      
+      '/api/grafana':
+        target: 'https://monitoring.reevolutiva.cl'
+        headers:
+          Authorization: 'Bearer ${GRAFANA_TOKEN}'

@@ -1,0 +1,145 @@
+# RDP Catalog Initial Setup
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rdp-catalog
+  namespace: backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: reevolutiva-platform
+    app.kubernetes.io/tier: core
+data:
+  catalog-info.yaml: |
+    apiVersion: backstage.io/v1alpha1
+    kind: System
+    metadata:
+      name: rdp-platform
+      title: Reevolutiva Developer Platform
+      description: |
+        Enhanced K3s platform for cloud-native development with AI integration.
+        Provides developer experience tooling, GitOps workflows, and intelligent automation.
+      annotations:
+        backstage.io/techdocs-ref: dir:.
+      tags:
+        - platform
+        - kubernetes
+        - k3s
+        - gitops
+        - ai
+        - development
+      links:
+        - url: https://github.com/reevolutiva/rdp-workspace
+          title: GitHub Repository
+          icon: github
+        - url: http://localhost:7000/docs/default/system/rdp-platform
+          title: Documentation
+          icon: docs
+    spec:
+      owner: platform-team
+      domain: platform
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Component
+    metadata:
+      name: backstage
+      title: RDP Backstage Platform
+      description: |
+        Internal Developer Platform (IDP) built on Backstage for service catalog,
+        software templates, TechDocs, and developer workflows automation.
+      annotations:
+        backstage.io/kubernetes-id: backstage
+        backstage.io/techdocs-ref: dir:.
+      tags:
+        - frontend
+        - portal
+        - catalog
+        - platform
+      links:
+        - url: http://localhost:7000
+          title: Backstage UI
+          icon: dashboard
+        - url: http://localhost:7000/catalog
+          title: Service Catalog
+          icon: catalog
+        - url: http://localhost:7000/docs
+          title: TechDocs
+          icon: docs
+    spec:
+      type: website
+      lifecycle: production
+      owner: platform-team
+      system: rdp-platform
+      providesApis:
+        - backstage-api
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Component
+    metadata:
+      name: postgres
+      title: PostgreSQL Database
+      description: |
+        Primary database for Backstage platform data including catalog entities,
+        user sessions, and application state.
+      annotations:
+        backstage.io/kubernetes-id: postgres
+      tags:
+        - database
+        - postgresql
+        - storage
+    spec:
+      type: database
+      lifecycle: production
+      owner: platform-team
+      system: rdp-platform
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: backstage-api
+      title: Backstage Backend API
+      description: |
+        Core Backstage API providing catalog management, authentication,
+        scaffolding, and TechDocs services.
+      annotations:
+        backstage.io/definition-at-location: 'url:http://localhost:7000/api/catalog/openapi.json'
+      tags:
+        - api
+        - rest
+        - backend
+    spec:
+      type: openapi
+      lifecycle: production
+      owner: platform-team
+      system: rdp-platform
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Group
+    metadata:
+      name: platform-team
+      title: Platform Engineering Team
+      description: |
+        Team responsible for RDP platform infrastructure, tooling, and developer experience.
+        Maintains Kubernetes cluster, CI/CD pipelines, and development workflows.
+    spec:
+      type: team
+      children: []
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: User
+    metadata:
+      name: rdp-admin
+      title: RDP Administrator
+      description: Platform administrator for RDP infrastructure and services.
+    spec:
+      memberOf: [platform-team]
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Domain
+    metadata:
+      name: platform
+      title: Platform Domain
+      description: |
+        Core platform infrastructure and tooling domain covering Kubernetes,
+        CI/CD, monitoring, security, and developer experience tools.
+    spec:
+      owner: platform-team
